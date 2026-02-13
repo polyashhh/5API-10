@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КТ №10</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <a href="#home" data-page="home" class="active">Главная</a>
+                <a href="#about" data-page="about">О нас</a>
+                <a href="#contacts" data-page="contacts">Контакты</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="page-container" class="page">
+            <h1>Добро пожаловать в нашу компанию!</h1>
+            <p>Мы создаем инновационные решения для вашего бизнеса. Наша команда профессионалов готова помочь вам достичь новых высот.</p>
+            <p>Мы работаем на рынке уже более 10 лет и зарекомендовали себя как надежный партнер для сотен клиентов по всему миру.</p>
+            <p>Наши услуги включают разработку программного обеспечения, дизайн интерфейсов, консалтинг и многое другое.</p>
+        </div>
+    </main>
+    <script>
+        const pages = {
+            home: {
+                title: 'Главная',
+                content: `
+                    <h1>Место, где идеи обретают форму.</h1>
+                    <p>Привет! Мы — небольшая команда энтузиастов, которые любят делать сложное простым, а скучное — ярким.</p>
+                    <p>Здесь мы делимся вдохновением, историями и лайфхаками, которые делают этот мир чуточку лучше.</p>
+                    <p>Заваривай чай, устраивайся поудобнее и читай самое интересное.</p>
+                `
+            },
+            about: {
+                title: 'О нас',
+                content: `
+                    <h1>Коротко о главном.</h1>
+                    <p>Этот проект родился из любви к деталям. Мы верим, что даже в обычном дне можно найти что-то удивительное, если уметь смотреть.</p>
+                    <p>Наша команда — это просто несколько человек, которым надоел глянцевый и фальшивый мир. Мы хотим говорить с вами на равных, без пафоса и сложных терминов. Делиться рецептами, которые реально работают, историями, которые согревают, и фотографиями, на которые приятно смотреть.</p>
+                    <p>Если вы устали от бесконечной рекламы и хотите просто побыть в уютном уголке интернета — вы попали по адресу.</p>
+                `
+            },
+            contacts: {
+                title: 'Контакты',
+                content: `
+                    <h1>Свяжитесь с нами</h1>
+                    <p>Мы всегда рады ответить на все ваши вопросы.</p>
+                    <div class="contacts-grid">
+                        <div class="contact-card">
+                            <div style="font-size: 40px; margin-bottom: 15px;">📧</div>
+                            <h3>Email</h3>
+                            <p>info@blabla.com</p>
+                        </div>
+                        <div class="contact-card">
+                            <div style="font-size: 40px; margin-bottom: 15px;">📱</div>
+                            <h3>Телефон</h3>
+                            <p>+7 (995) 123-45-67</p>
+                        </div>
+                        <div class="contact-card">
+                            <div style="font-size: 40px; margin-bottom: 15px;">📍</div>
+                            <h3>Адрес</h3>
+                            <p>г. Москва, ул. Ленина, 1</p>
+                        </div>
+                        <div class="contact-card">
+                            <div style="font-size: 40px; margin-bottom: 15px;">🕒</div>
+                            <h3>Режим работы</h3>
+                            <p>Пн-Пт: 9:00 - 20:00</p>
+                        </div>
+                    </div>
+                `
+            }
+        };
+        const pageContainer = document.getElementById('page-container');
+        const navLinks = document.querySelectorAll('nav a');
+        const currentPage = { value: 'home' };
+        function init() {
+            updatePageFromHash();
+            window.addEventListener('hashchange', handleHashChange);
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = link.dataset.page;
+                    navigateTo(page);
+                });
+            });
+            window.addEventListener('popstate', (e) => {
+                if (e.state && e.state.page) {
+                    loadPage(e.state.page, false);
+                } else {
+                    updatePageFromHash();
+                }
+            });
+        }
+        function navigateTo(pageName) {
+            if (currentPage.value === pageName) return;
+            history.pushState({ page: pageName }, '', `#${pageName}`);
+            loadPage(pageName, true);
+        }
+        function loadPage(pageName, addToHistory = true) {
+            if (!pages[pageName]) {
+                pageName = 'home'; 
+            }
+            showLoading();
+            setTimeout(() => {
+                pageContainer.innerHTML = pages[pageName].content;
+                document.title = pages[pageName].title;
+                updateActiveNav(pageName);
+                currentPage.value = pageName;
+                if (addToHistory && !history.state) {
+                    history.replaceState({ page: pageName }, '', `#${pageName}`);
+                }
+            }, 300);
+        }
+        function updateActiveNav(pageName) {
+            navLinks.forEach(link => {
+                if (link.dataset.page === pageName) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+        function showLoading() {
+            pageContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            `;
+        }
+        function handleHashChange() {
+            updatePageFromHash();
+        }
+        function updatePageFromHash() {
+            const hash = window.location.hash.substring(1) || 'home';
+            const pageName = hash in pages ? hash : 'home';
+            if (currentPage.value !== pageName) {
+                loadPage(pageName, false);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
